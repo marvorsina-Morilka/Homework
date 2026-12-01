@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit 7 Reading — Interactive Vocabulary & Reading Practice</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --surface: #ffffff;
+      --surface-alt: #eef3fa;
+      --ink: #162032;
+      --muted: #556582;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #ea580c;
+      --accent-soft: #ffedd5;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --err: #b91c1c;
+      --err-soft: #fee2e2;
+      --border: #d8e2ef;
+      --radius: 16px;
+      --shadow: 0 8px 24px rgba(22, 32, 50, 0.06);
+      --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      font-size: 16.5px;
+      line-height: 1.6;
+      color: var(--ink);
+      background: var(--bg);
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+
+    .title-wrap p {
+      margin: 2px 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .hud {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 26px auto 72px;
+      padding: 0 20px;
+    }
+
+    .reading-card {
+      background: linear-gradient(135deg, #f0fdfa 0%, #ffffff 55%, #fff7ed 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .reading-badge {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .posts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    .post-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+
+    .post-box h3 {
+      margin: 0 0 8px;
+      font-size: 1.02rem;
+      color: var(--primary-dark);
+    }
+
+    .post-box p {
+      margin: 0;
+      font-size: 0.96rem;
+    }
+
+    .advice-strip {
+      margin-top: 16px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+
+    .advice-strip h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      color: var(--accent);
+    }
+
+    .advice-list {
+      margin: 0;
+      padding-left: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 8px 22px;
+      font-size: 0.94rem;
+    }
+
+    .exercise-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 26px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+
+    .ex-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .ex-header h2 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .ex-tag {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #9a3412;
+    }
+
+    .ex-tag.reading-tag {
+      background: #ccfbf1;
+      color: #115e59;
+    }
+
+    .ex-desc {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .word-bank {
+      background: var(--surface-alt);
+      border: 1px dashed #9fb3cf;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.94rem;
+      font-weight: 600;
+    }
+
+    .q-item {
+      padding: 11px 0;
+      border-bottom: 1px solid #edf2f7;
+    }
+
+    .q-item:last-of-type {
+      border-bottom: none;
+    }
+
+    select, input[type="text"] {
+      font-family: inherit;
+      font-size: 0.95rem;
+      padding: 7px 11px;
+      border: 1px solid #b5c4da;
+      border-radius: 9px;
+      background: #fff;
+      color: var(--ink);
+      margin-top: 6px;
+    }
+
+    select.ok-field, input.ok-field {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+      font-weight: 600;
+    }
+
+    select.err-field, input.err-field {
+      border-color: var(--err);
+      background: var(--err-soft);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      align-items: center;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      background: var(--surface-alt);
+    }
+
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    button.primary:hover {
+      background: var(--primary-dark);
+    }
+
+    button.score-btn {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-size: 1rem;
+      padding: 12px 22px;
+    }
+
+    button.score-btn:hover {
+      background: #c2410c;
+    }
+
+    .fb {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.94rem;
+      display: none;
+    }
+
+    .fb.show { display: block; }
+    .fb.ok { background: var(--ok-soft); color: var(--ok); }
+    .fb.err { background: var(--err-soft); color: var(--err); }
+
+    .summary-card {
+      background: #fff;
+      border: 2px solid var(--primary);
+      border-radius: 20px;
+      padding: 24px 28px;
+      box-shadow: var(--shadow);
+      margin-top: 28px;
+    }
+
+    .summary-card h2 {
+      margin: 0 0 8px;
+      color: var(--primary-dark);
+    }
+
+    .summary-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin: 14px 0 18px;
+    }
+
+    .stat-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 18px;
+      min-width: 150px;
+    }
+
+    .stat-box .lbl {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .stat-box .val {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-top: 2px;
+    }
+
+    .breakdown-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.94rem;
+      display: none;
+    }
+
+    .breakdown-table.visible {
+      display: table;
+    }
+
+    .breakdown-table th, .breakdown-table td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+    }
+
+    .breakdown-table th {
+      background: var(--surface-alt);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="title-wrap">
+        <h1>Unit 7 Reading</h1>
+        <p>Vocabulary &amp; Reading Comprehension — "Don't Get Angry — Get Advice"</p>
+      </div>
+      <div class="hud">
+        <span class="pill">Checked Exercises: <strong id="hudChecked">0</strong> / 5</span>
+        <span class="pill">Current Score: <strong id="hudPoints">0</strong> pts</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="reading-card">
+      <span class="reading-badge">Reference Text • Unit 7 Reading</span>
+      <h2 style="margin:0 0 6px;">TROUBLESPOT — Forum Posts &amp; Replies</h2>
+      <p style="margin:0; color:var(--muted);">Use the posts and advice replies below to complete the vocabulary and reading exercises.</p>
+
+      <div class="posts-grid">
+        <div class="post-box">
+          <h3>1. Kaitlin, 15, Derby</h3>
+          <p>"I'm quite a shy person and I haven't got a lot of friends. I was walking home from school yesterday, when I saw some boys from my class. They were laughing at me. One of them said, 'She's always on her own!' and he pointed at me. It was unbelievable! Why do I have to be with someone all the time? What's wrong with being on your own?"</p>
+        </div>
+        <div class="post-box">
+          <h3>2. Dylan, 14, Penzance</h3>
+          <p>"My little brother is really annoying. Yesterday, I found him in my room. He knows he mustn't go in there. And he was reading my diary! It made me really angry. Then we had an argument because he took my phone. He sent about 50 texts and now I haven't got any credit. Help!"</p>
+        </div>
+        <div class="post-box">
+          <h3>3. Alex, 15, London</h3>
+          <p>"My best mates, Sasha and Mandy, are just like me. They're often late and they forget things, but they <u>behave themselves</u> (most of the time!). I was hanging out with them last Saturday and I had to get home by 10 pm, but we were having fun and I didn't realise the time. I was a bit late because they didn't have to get home until 11 pm. Now my parents say I can't spend time with my mates because they can't <u>trust</u> me, and I have to get home by 9.30 pm. It isn't <u>fair</u>! I don't want to fall out with my parents, but they think I'm still a child. What should I do?"</p>
+        </div>
+      </div>
+
+      <div class="advice-strip">
+        <h3>"What you think ..." — Replies A–F</h3>
+        <ul class="advice-list">
+          <li><strong>A:</strong> "I agree. Sometimes you don't have anything in common with other people, and that's fine."</li>
+          <li><strong>B:</strong> "He should <u>apologise</u>. Maybe you should <u>lock</u> your door."</li>
+          <li><strong>C:</strong> "You shouldn't get angry. It's important to talk to your parents. Then you'll understand why they're worried."</li>
+          <li><strong>D:</strong> "You must show them you can change, so try to be really sensible for a month—or forever!"</li>
+          <li><strong>E:</strong> "Maybe you should put a <u>password</u> on your phone."</li>
+          <li><strong>F:</strong> "Friendship is important, but you don't have to be with someone all the time. It's good to be independent."</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Exercise 1: Vocabulary Definitions -->
+    <section class="exercise-card" id="ex1">
+      <div class="ex-header">
+        <h2>Exercise 1: Vocabulary Meanings &amp; Key Terms</h2>
+        <span class="ex-tag">Vocabulary • 8 pts</span>
+      </div>
+      <p class="ex-desc">Select the word or phrase that matches each definition or description from the unit.</p>
+      <div id="ex1List"></div>
+      <div class="btn-row">
+        <button type="button" class="primary" onclick="checkEx1()">Check Exercise 1</button>
+        <button type="button" onclick="resetEx1()">Reset</button>
+      </div>
+      <div id="ex1Fb" class="fb"></div>
+    </section>
+
+    <!-- Exercise 2: Vocabulary in Everyday Situations -->
+    <section class="exercise-card" id="ex2">
+      <div class="ex-header">
+        <h2>Exercise 2: Vocabulary in New Situations</h2>
+        <span class="ex-tag">Vocabulary • 8 pts</span>
+      </div>
+      <p class="ex-desc">Complete each sentence using the exact word from the word bank (two extra words are included).</p>
+      <div class="word-bank">
+        Word bank: password · lock · apologise · fair · behave themselves · trust · sensible · independent
+      </div>
+      <div id="ex2List"></div>
+      <div class="btn-row">
+        <button type="button" class="primary" onclick="checkEx2()">Check Exercise 2</button>
+        <button type="button" onclick="resetEx2()">Reset</button>
+      </div>
+      <div id="ex2Fb" class="fb"></div>
+    </section>
+
+    <!-- Exercise 3: Word Partnerships & Nuance -->
+    <section class="exercise-card" id="ex3">
+      <div class="ex-header">
+        <h2>Exercise 3: Vocabulary Collocations &amp; Nuance</h2>
+        <span class="ex-tag">Vocabulary • 8 pts</span>
+      </div>
+      <p class="ex-desc">Choose the natural word or phrase that completes each expression accurately.</p>
+      <div id="ex3List"></div>
+      <div class="btn-row">
+        <button type="button" class="primary" onclick="checkEx3()">Check Exercise 3</button>
+        <button type="button" onclick="resetEx3()">Reset</button>
+      </div>
+      <div id="ex3Fb" class="fb"></div>
+    </section>
+
+    <!-- Exercise 4: Reading Comprehension (True / False / Not Mentioned) -->
+    <section class="exercise-card" id="ex4">
+      <div class="ex-header">
+        <h2>Exercise 4: Reading Comprehension — True, False, or Not Mentioned</h2>
+        <span class="ex-tag reading-tag">Reading • 8 pts</span>
+      </div>
+      <p class="ex-desc">Read the forum posts and replies carefully. Choose <strong>True</strong>, <strong>False</strong>, or <strong>Not Mentioned</strong>.</p>
+      <div id="ex4List"></div>
+      <div class="btn-row">
+        <button type="button" class="primary" onclick="checkEx4()">Check Exercise 4</button>
+        <button type="button" onclick="resetEx4()">Reset</button>
+      </div>
+      <div id="ex4Fb" class="fb"></div>
+    </section>
+
+    <!-- Exercise 5: Reading Details & Matching Advice -->
+    <section class="exercise-card" id="ex5">
+      <div class="ex-header">
+        <h2>Exercise 5: Reading Details &amp; Forum Advice</h2>
+        <span class="ex-tag reading-tag">Reading • 8 pts</span>
+      </div>
+      <p class="ex-desc">Answer each comprehension question based on the posts and replies A–F.</p>
+      <div id="ex5List"></div>
+      <div class="btn-row">
+        <button type="button" class="primary" onclick="checkEx5()">Check Exercise 5</button>
+        <button type="button" onclick="resetEx5()">Reset</button>
+      </div>
+      <div id="ex5Fb" class="fb"></div>
+    </section>
+
+    <!-- Final Score Summary -->
+    <section class="summary-card" id="finalSummary">
+      <h2>Final Score &amp; Exercise Breakdown</h2>
+      <p style="margin:0; color:var(--muted);">Click the button below to calculate your total points, percentage, and score per exercise (40 points total).</p>
+      <div class="btn-row">
+        <button type="button" class="score-btn" onclick="showFinalResults()">Show Total Score &amp; Breakdown</button>
+      </div>
+
+      <div class="summary-stats">
+        <div class="stat-box">
+          <div class="lbl">Total Score</div>
+          <div class="val" id="resTotal">— / 40</div>
+        </div>
+        <div class="stat-box">
+          <div class="lbl">Percentage</div>
+          <div class="val" id="resPercent">—%</div>
+        </div>
+        <div class="stat-box">
+          <div class="lbl">Exercises Completed</div>
+          <div class="val" id="resCount">0 / 5</div>
+        </div>
+      </div>
+
+      <table class="breakdown-table" id="breakdownTable">
+        <thead>
+          <tr>
+            <th>Exercise</th>
+            <th>Focus</th>
+            <th>Score</th>
+            <th>Accuracy</th>
+          </tr>
+        </thead>
+        <tbody id="breakdownBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    const EX1_DATA = [
+      { q: "1. A secret word or code that protects your phone or account:", opts: ["password", "lock", "trust", "fair"], ans: "password" },
+      { q: "2. To close a door or container with a key so others cannot open it:", opts: ["apologise", "lock", "behave themselves", "trust"], ans: "lock" },
+      { q: "3. To say sorry to someone when you have done something wrong:", opts: ["trust", "fair", "apologise", "lock"], ans: "apologise" },
+      { q: "4. Treating people in a way that is right and reasonable:", opts: ["fair", "password", "lock", "apologise"], ans: "fair" },
+      { q: "5. To act politely and not do unhelpful or disruptive things:", opts: ["lock", "password", "behave themselves", "fair"], ans: "behave themselves" },
+      { q: "6. To believe that someone is honest, reliable, and good:", opts: ["apologise", "trust", "lock", "password"], ans: "trust" },
+      { q: "7. Being able to do things on your own without always relying on others:", opts: ["independent", "fair", "lock", "password"], ans: "independent" },
+      { q: "8. Making calm, practical decisions instead of acting carelessly:", opts: ["sensible", "password", "lock", "apologise"], ans: "sensible" }
+    ];
+
+    const EX2_DATA = [
+      { pre: "1. Nobody can check my messages because I set a new ", post: ".", ans: "password" },
+      { pre: "2. Remember to ", post: " your bike at the station before class.", ans: "lock" },
+      { pre: "3. He promised to ", post: " to his friend for arriving late.", ans: "apologise" },
+      { pre: "4. Giving both teams the same extra time was completely ", post: ".", ans: "fair" },
+      { pre: "5. The children usually ", post: " well when they visit their grandparents.", ans: "behave themselves" },
+      { pre: "6. You earn people's ", post: " by keeping your promises over time.", ans: "trust" },
+      { pre: "7. Taking an umbrella when dark clouds gather is a ", post: " idea.", ans: "sensible" },
+      { pre: "8. Living alone for a summer made her much more ", post: ".", ans: "independent" }
+    ];
+
+    const EX3_DATA = [
+      { q: "1. Have an ___ with someone (a noisy disagreement):", opts: ["argument", "password", "lock", "fair"], ans: "argument" },
+      { q: "2. ___ out with a friend or parent (have a disagreement and stop being friendly):", opts: ["Fall", "Lock", "Trust", "Behave"], ans: "Fall" },
+      { q: "3. Put a ___ on your phone:", opts: ["password", "fair", "trust", "apologise"], ans: "password" },
+      { q: "4. Run out of phone ___ after sending lots of texts:", opts: ["credit", "lock", "fair", "trust"], ans: "credit" },
+      { q: "5. Hang ___ with friends at the weekend:", opts: ["out", "in", "up", "off"], ans: "out" },
+      { q: "6. Have nothing in ___ with someone:", opts: ["common", "fair", "lock", "password"], ans: "common" },
+      { q: "7. Be on your ___ (by yourself):", opts: ["own", "fair", "lock", "password"], ans: "own" },
+      { q: "8. Realise the ___ (notice how late it has become):", opts: ["time", "trust", "lock", "password"], ans: "time" }
+    ];
+
+    const EX4_DATA = [
+      { q: "1. Kaitlin describes herself as quite shy and says she doesn't have many friends.", opts: ["True", "False", "Not Mentioned"], ans: "True" },
+      { q: "2. The boys who laughed at Kaitlin were older students from a different school.", opts: ["True", "False", "Not Mentioned"], ans: "False" },
+      { q: "3. Kaitlin wants to join a drama club next term.", opts: ["True", "False", "Not Mentioned"], ans: "Not Mentioned" },
+      { q: "4. Dylan's little brother used Dylan's phone and sent around 50 texts.", opts: ["True", "False", "Not Mentioned"], ans: "True" },
+      { q: "5. Dylan's little brother has his own bedroom next to Dylan's.", opts: ["True", "False", "Not Mentioned"], ans: "Not Mentioned" },
+      { q: "6. Sasha and Mandy had to be home by 9.30 pm last Saturday.", opts: ["True", "False", "Not Mentioned"], ans: "False" },
+      { q: "7. Alex's parents changed his curfew to 9.30 pm because they feel they can't trust him.", opts: ["True", "False", "Not Mentioned"], ans: "True" },
+      { q: "8. Reply D suggests that Alex should stay sensible for at least a month—or forever.", opts: ["True", "False", "Not Mentioned"], ans: "True" }
+    ];
+
+    const EX5_DATA = [
+      { q: "1. Where is Kaitlin from?", opts: ["Derby", "Penzance", "London", "Bristol"], ans: "Derby" },
+      { q: "2. What was Dylan's little brother doing in Dylan's room?", opts: ["Reading his diary", "Playing a video game", "Doing homework", "Cleaning the desk"], ans: "Reading his diary" },
+      { q: "3. Why did Alex get home late last Saturday?", opts: ["He was having fun and didn't realise the time", "His bus broke down", "He had extra lessons", "He lost his keys"], ans: "He was having fun and didn't realise the time" },
+      { q: "4. What time did Sasha and Mandy not have to get home until?", opts: ["11 pm", "9.30 pm", "10 pm", "8.30 pm"], ans: "11 pm" },
+      { q: "5. Which reply says it is fine not to have anything in common with other people?", opts: ["Reply A", "Reply B", "Reply D", "Reply E"], ans: "Reply A" },
+      { q: "6. Which reply suggests locking the door?", opts: ["Reply B", "Reply A", "Reply C", "Reply F"], ans: "Reply B" },
+      { q: "7. Which reply advises talking to parents so you understand why they are worried?", opts: ["Reply C", "Reply E", "Reply F", "Reply A"], ans: "Reply C" },
+      { q: "8. Which reply suggests putting a password on the phone?", opts: ["Reply E", "Reply B", "Reply D", "Reply F"], ans: "Reply E" }
+    ];
+
+    const scores = { ex1: null, ex2: null, ex3: null, ex4: null, ex5: null };
+
+    function renderEx1() {
+      document.getElementById("ex1List").innerHTML = EX1_DATA.map((item, i) => `
+        <div class="q-item">
+          <div><strong>${item.q}</strong></div>
+          <select id="e1-${i}">
+            <option value="">-- Choose word --</option>
+            ${item.opts.map(o => `<option value="${o}">${o}</option>`).join("")}
+          </select>
+        </div>
+      `).join("");
+    }
+
+    function renderEx2() {
+      document.getElementById("ex2List").innerHTML = EX2_DATA.map((item, i) => `
+        <div class="q-item">
+          <span>${item.pre}</span>
+          <input type="text" id="e2-${i}" placeholder="type word..." autocomplete="off" />
+          <span>${item.post}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderEx3() {
+      document.getElementById("ex3List").innerHTML = EX3_DATA.map((item, i) => `
+        <div class="q-item">
+          <div><strong>${item.q}</strong></div>
+          <select id="e3-${i}">
+            <option value="">-- Choose --</option>
+            ${item.opts.map(o => `<option value="${o}">${o}</option>`).join("")}
+          </select>
+        </div>
+      `).join("");
+    }
+
+    function renderEx4() {
+      document.getElementById("ex4List").innerHTML = EX4_DATA.map((item, i) => `
+        <div class="q-item">
+          <div><strong>${item.q}</strong></div>
+          <select id="e4-${i}">
+            <option value="">-- Select --</option>
+            ${item.opts.map(o => `<option value="${o}">${o}</option>`).join("")}
+          </select>
+        </div>
+      `).join("");
+    }
+
+    function renderEx5() {
+      document.getElementById("ex5List").innerHTML = EX5_DATA.map((item, i) => `
+        <div class="q-item">
+          <div><strong>${item.q}</strong></div>
+          <select id="e5-${i}">
+            <option value="">-- Choose answer --</option>
+            ${item.opts.map(o => `<option value="${o}">${o}</option>`).join("")}
+          </select>
+        </div>
+      `).join("");
+    }
+
+    function updateHud() {
+      const checkedCount = Object.values(scores).filter(v => v !== null).length;
+      const totalPts = Object.values(scores).reduce((acc, v) => acc + (v || 0), 0);
+      document.getElementById("hudChecked").textContent = checkedCount;
+      document.getElementById("hudPoints").textContent = totalPts;
+    }
+
+    function checkSelectGroup(data, prefix, key, fbId) {
+      let ok = 0;
+      data.forEach((item, i) => {
+        const el = document.getElementById(`${prefix}-${i}`);
+        el.classList.remove("ok-field", "err-field");
+        if (el.value === item.ans) {
+          el.classList.add("ok-field");
+          ok++;
+        } else {
+          el.classList.add("err-field");
+        }
+      });
+      scores[key] = ok;
+      const fb = document.getElementById(fbId);
+      fb.className = "fb show " + (ok >= 6 ? "ok" : "err");
+      fb.textContent = `Exercise score: ${ok} / ${data.length} (${Math.round((ok / data.length) * 100)}%).`;
+      updateHud();
+    }
+
+    function checkEx1() { checkSelectGroup(EX1_DATA, "e1", "ex1", "ex1Fb"); }
+    function checkEx3() { checkSelectGroup(EX3_DATA, "e3", "ex3", "ex3Fb"); }
+    function checkEx4() { checkSelectGroup(EX4_DATA, "e4", "ex4", "ex4Fb"); }
+    function checkEx5() { checkSelectGroup(EX5_DATA, "e5", "ex5", "ex5Fb"); }
+
+    function checkEx2() {
+      let ok = 0;
+      EX2_DATA.forEach((item, i) => {
+        const el = document.getElementById(`e2-${i}`);
+        el.classList.remove("ok-field", "err-field");
+        const val = el.value.trim().toLowerCase().replace(/\s+/g, " ");
+        if (val === item.ans.toLowerCase()) {
+          el.classList.add("ok-field");
+          ok++;
+        } else {
+          el.classList.add("err-field");
+        }
+      });
+      scores.ex2 = ok;
+      const fb = document.getElementById("ex2Fb");
+      fb.className = "fb show " + (ok >= 6 ? "ok" : "err");
+      fb.textContent = `Exercise score: ${ok} / ${EX2_DATA.length} (${Math.round((ok / EX2_DATA.length) * 100)}%).`;
+      updateHud();
+    }
+
+    function resetEx1() { scores.ex1 = null; renderEx1(); document.getElementById("ex1Fb").className = "fb"; updateHud(); }
+    function resetEx2() { scores.ex2 = null; renderEx2(); document.getElementById("ex2Fb").className = "fb"; updateHud(); }
+    function resetEx3() { scores.ex3 = null; renderEx3(); document.getElementById("ex3Fb").className = "fb"; updateHud(); }
+    function resetEx4() { scores.ex4 = null; renderEx4(); document.getElementById("ex4Fb").className = "fb"; updateHud(); }
+    function resetEx5() { scores.ex5 = null; renderEx5(); document.getElementById("ex5Fb").className = "fb"; updateHud(); }
+
+    function showFinalResults() {
+      const rowsMeta = [
+        { key: "ex1", name: "Exercise 1: Vocabulary Meanings & Key Terms", focus: "Vocabulary", max: 8 },
+        { key: "ex2", name: "Exercise 2: Vocabulary in New Situations", focus: "Vocabulary", max: 8 },
+        { key: "ex3", name: "Exercise 3: Vocabulary Collocations & Nuance", focus: "Vocabulary", max: 8 },
+        { key: "ex4", name: "Exercise 4: Reading — True, False, or Not Mentioned", focus: "Reading", max: 8 },
+        { key: "ex5", name: "Exercise 5: Reading Details & Forum Advice", focus: "Reading", max: 8 }
+      ];
+
+      const totalEarned = rowsMeta.reduce((sum, r) => sum + (scores[r.key] || 0), 0);
+      const totalMax = rowsMeta.reduce((sum, r) => sum + r.max, 0);
+      const pct = Math.round((totalEarned / totalMax) * 100);
+      const checkedCount = rowsMeta.filter(r => scores[r.key] !== null).length;
+
+      document.getElementById("resTotal").textContent = `${totalEarned} / ${totalMax}`;
+      document.getElementById("resPercent").textContent = `${pct}%`;
+      document.getElementById("resCount").textContent = `${checkedCount} / ${rowsMeta.length}`;
+
+      const tbody = document.getElementById("breakdownBody");
+      tbody.innerHTML = rowsMeta.map(r => {
+        const pts = scores[r.key] === null ? 0 : scores[r.key];
+        const exPct = Math.round((pts / r.max) * 100);
+        const status = scores[r.key] === null ? "(not checked yet)" : `${pts} / ${r.max}`;
+        return `
+          <tr>
+            <td><strong>${r.name}</strong></td>
+            <td>${r.focus}</td>
+            <td>${status}</td>
+            <td>${exPct}%</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("breakdownTable").classList.add("visible");
+    }
+
+    renderEx1();
+    renderEx2();
+    renderEx3();
+    renderEx4();
+    renderEx5();
+    updateHud();
+  </script>
+</body>
+</html>
